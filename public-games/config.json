@@ -1,0 +1,10 @@
+{
+  "domain": "",
+  "port": "80",
+  "token": "TOKEN_HERE",
+  "gamesFilePath": "games.txt",
+  "maxFileSize": 100,
+  "checkForCleaningGamesFileInHours": 24,
+  "logsLevel": "error",
+  "logsSilent": true
+}
