@@ -37,4 +37,4 @@ If `me.profile` is missing from `PublicGamesConfig`, location 4 throws. The chan
 - Nobody in the ops installer copies the entry script to the folder D2Bot starts.
 - The `.games` command is flavor text. It is not implemented here.
 
-The plan for what to build next, including the open question of which chat should show games, is `docs/system-plan.md` in D2Masters-Ops. That plan has not been started. Szymon said games should appear on `d2masters.com` and in chat, and he did not name the chat.
+The plan for what to build next is `docs/system-plan.md` in D2Masters-Ops. That plan has not been started. Games should appear on `d2masters.com` and in the in-game channel named `op D2Masters`. That channel is inside the game. It is not a website and not Discord. This script already joins that channel. It still does not read `.games`.
