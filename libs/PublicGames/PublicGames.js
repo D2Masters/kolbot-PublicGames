@@ -1,8 +1,8 @@
 /**
  *  @filename    PublicGames.js
- *  @desc        What D2BotPublicLead.dbj adds to Kolbot's own leader: random game numbers, messages above the head,
- *               the channel op D2Masters and one line per public game for d2-public-games-reader.
- *               Games with a password are never written to the file and get no messages.
+ *  @desc        What D2BotPublicLead.dbj adds to Kolbot's own leader: random game numbers, the channel op D2Masters,
+ *               one message above the head at the star and one in the throne room, and one line per public game for
+ *               d2-public-games-reader. Games with a password are never written to the file and get no messages.
  *
  */
 (function (module, require) {
@@ -13,7 +13,8 @@
 
   const recent = [];
   let written = "";
-  let nextMsgAt = 0;
+  let spokenIn = "";
+  let spoken = {};
   let lastMsg = -1;
 
   /** A number that was not used in the last games, because a name stays taken for a while. */
@@ -66,10 +67,26 @@
     ].join("||") + "\n");
   };
 
-  /** Call about once a second while in the game. "!" shows the text above the head, for everybody nearby. */
+  // Where a message may appear: the star in the middle of the Chaos Sanctuary and the Throne of Destruction.
+  const PLACES = [
+    { name: "chaos", area: sdk.areas.ChaosSanctuary, x: 7791, y: 5293, range: 15 },
+    { name: "throne", area: sdk.areas.ThroneofDestruction, x: 15095, y: 5029, range: 30 }
+  ];
+
+  /**
+   * Call about once a second while in the game. "!" shows the text above the head, for everybody nearby.
+   * One message per place and game: repeated messages count as spam and can cost the account.
+   */
   const overhead = function () {
-    if (!cfg.headMsg.length || me.gamepassword || me.dead || getTickCount() < nextMsgAt) return;
-    nextMsgAt = getTickCount() + cfg.headMsgSeconds * 1000 + rand(0, 1500);
+    if (!cfg.headMsg.length || me.gamepassword || me.dead) return;
+    if (spokenIn !== me.gamename) {
+      spokenIn = me.gamename;
+      spoken = {};
+    }
+    const here = PLACES.find(place => me.area === place.area && !spoken[place.name]
+      && Math.abs(me.x - place.x) <= place.range && Math.abs(me.y - place.y) <= place.range);
+    if (!here) return;
+    spoken[here.name] = true;
     let i = rand(0, cfg.headMsg.length - 1);
     if (i === lastMsg) i = (i + 1) % cfg.headMsg.length;
     lastMsg = i;

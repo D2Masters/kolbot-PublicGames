@@ -6,7 +6,7 @@
 
 The runnable entry is `D2BotPublicLead.dbj`: Kolbot's current `D2BotLead.dbj` plus four calls into `libs/PublicGames/PublicGames.js`. Login, lobby, followers and AutoMule stay Kolbot's own. Before 30 Dec 2026 it was a full fork of a much older Kolbot, which no longer runs.
 
-`libs/PublicGames/PublicGamesConfig.js` holds `defaults` for every leader and `profiles` for exceptions: random numbers, channel, announcement, the messages above the head and the file to write.
+`libs/PublicGames/PublicGamesConfig.js` holds `defaults` for every leader and `profiles` for exceptions: random numbers, channel, announcement, the messages above the head (one at the star of the Chaos Sanctuary and one in the Throne of Destruction per game, because repeated text counts as spam) and the file to write.
 
 The game name is the D2Bot# profile's prefix plus a random number from 1 to 999 that was not used in the last 30 games. The leader joins `op D2Masters` between games and says the next name there.
 

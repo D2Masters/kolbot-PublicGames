@@ -1,6 +1,6 @@
 # kolbot-PublicGames
 
-Hosts public Diablo II games with a current Kolbot. The leader gets random game numbers, messages above its head,
+Hosts public Diablo II games with a current Kolbot. The leader gets random game numbers, one message above its head per place,
 the channel `op D2Masters` between games, and one line per public game for
 [d2-public-games-reader](https://github.com/D2Masters/d2-public-games-reader), which sends it to d2masters.com.
 

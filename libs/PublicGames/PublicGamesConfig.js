@@ -12,14 +12,11 @@
       highestNumber: 999,
       channel: "op D2Masters", // joined between games, "" to stay out of it
       announceGames: true, // says the next game in that channel
-      headMsgSeconds: 4, // pause between two messages above the head
+      // Shown above the head once at the star of the Chaos Sanctuary and once in the Throne of Destruction, one of them each time.
       headMsg: [
-        "Hello everyone!",
-        "Thanks for joining my game!",
-        "Let's smash them!",
-        "Join channel: op D2Masters for more games.",
-        "================ d2masters.com ================",
-        "================ More games on channel: op D2Masters ================"
+        "Thanks for joining! More games in channel: op D2Masters",
+        "More games in channel: op D2Masters",
+        "More games: d2masters.com"
       ],
       gamesFile: "public-games/games.txt" // read by d2-public-games-reader, "" writes nothing
     },
