@@ -91,6 +91,7 @@
     if (i === lastMsg) i = (i + 1) % cfg.headMsg.length;
     lastMsg = i;
     say("!" + cfg.headMsg[i]);
+    console.log("PublicGames: overhead text at the " + here.name + " in " + me.gamename);
   };
 
   module.exports = {
