@@ -1,7 +1,7 @@
 /**
  *  @filename    PublicGames.js
  *  @desc        What D2BotPublicLead.dbj adds to Kolbot's own leader: random game numbers, the channel op D2Masters,
- *               one message above the head at the star and one in the throne room, and one line per public game for
+ *               messages above the head at the star, in the throne room and before the game ends, and one line per public game for
  *               d2-public-games-reader. Games with a password are never written to the file and get no messages.
  *
  */
@@ -67,31 +67,66 @@
     ].join("||") + "\n");
   };
 
-  // Where a message may appear: the star in the middle of the Chaos Sanctuary and the Throne of Destruction.
-  const PLACES = [
-    { name: "chaos", area: sdk.areas.ChaosSanctuary, x: 7791, y: 5293, range: 15 },
-    { name: "throne", area: sdk.areas.ThroneofDestruction, x: 15095, y: 5029, range: 30 }
-  ];
+  // Overhead text fades after a few seconds, so it waits until there is somebody to read it.
+  const STAR = { x: 7791, y: 5293, range: 30 };
+  const THRONE = { x: 15095, y: 5029, range: 30 };
+  const THRONE_WAIT = 45000; // the others come through the portal and stand by during the waves
+  let throneSince = 0;
+  let baalSeen = false;
+
+  const near = (place) => Math.abs(me.x - place.x) <= place.range && Math.abs(me.y - place.y) <= place.range;
+  const isDead = unit => unit.mode === sdk.monsters.mode.Death || unit.mode === sdk.monsters.mode.Dead;
+  const anyMessage = function () {
+    let i = rand(0, cfg.headMsg.length - 1);
+    if (i === lastMsg) i = (i + 1) % cfg.headMsg.length;
+    lastMsg = i;
+    return cfg.headMsg[i];
+  };
+
+  /** Which message is due now: "chaos", "throne", "end" or "". */
+  const due = function () {
+    // A game whose name has no "baal" in it ends with Diablo, the others with Baal.
+    const endsWithBaal = /baal/i.test(String(Starter.gameInfo.gameName));
+    if (me.area === sdk.areas.ChaosSanctuary) {
+      const diablo = getUnit(sdk.unittype.Monster, sdk.monsters.Diablo);
+      if (!diablo) return "";
+      if (!isDead(diablo)) return near(STAR) ? "chaos" : "";
+      return endsWithBaal ? "" : "end";
+    }
+    if (me.area === sdk.areas.ThroneofDestruction && near(THRONE)) {
+      throneSince = throneSince || getTickCount();
+      return getTickCount() - throneSince >= THRONE_WAIT ? "throne" : "";
+    }
+    if (me.area === sdk.areas.WorldstoneChamber) {
+      const baal = getUnit(sdk.unittype.Monster, sdk.monsters.Baal);
+      if (baal && !isDead(baal)) baalSeen = true;
+      else if (baalSeen) return "end";
+    }
+    return "";
+  };
 
   /**
    * Call about once a second while in the game. "!" shows the text above the head, for everybody nearby.
    * One message per place and game: repeated messages count as spam and can cost the account.
    */
   const overhead = function () {
-    if (!cfg.headMsg.length || me.gamepassword || me.dead) return;
+    if (me.gamepassword || me.dead) return;
     if (spokenIn !== me.gamename) {
       spokenIn = me.gamename;
       spoken = {};
+      throneSince = 0;
+      baalSeen = false;
     }
-    const here = PLACES.find(place => me.area === place.area && !spoken[place.name]
-      && Math.abs(me.x - place.x) <= place.range && Math.abs(me.y - place.y) <= place.range);
-    if (!here) return;
-    spoken[here.name] = true;
-    let i = rand(0, cfg.headMsg.length - 1);
-    if (i === lastMsg) i = (i + 1) % cfg.headMsg.length;
-    lastMsg = i;
-    say("!" + cfg.headMsg[i]);
-    console.log("PublicGames: overhead text at the " + here.name + " in " + me.gamename);
+    const place = due();
+    if (!place || spoken[place]) return;
+    // The goodbye points to the channel, where the next game is only said when announceGames is on.
+    const text = place === "end"
+      ? (cfg.channel && cfg.announceGames ? cfg.endMsg : "")
+      : (cfg.headMsg.length ? anyMessage() : "");
+    spoken[place] = true;
+    if (!text) return;
+    say("!" + text);
+    console.log("PublicGames: overhead text (" + place + ") in " + me.gamename);
   };
 
   module.exports = {
